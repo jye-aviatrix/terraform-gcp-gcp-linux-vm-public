@@ -26,6 +26,9 @@ resource "google_compute_instance" "this" {
   }
 
   tags = [var.vm_network_tag_name]
+  lifecycle {
+    ignore_changes = [ metadata.ssh-keys ]
+  }
 }
 
 resource "google_compute_firewall" "allow_ssh" {
