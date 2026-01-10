@@ -27,7 +27,7 @@ resource "google_compute_instance" "this" {
 
   tags = [var.vm_network_tag_name]
   lifecycle {
-    ignore_changes = [ metadata.ssh-keys ]
+    ignore_changes = [ metadata ]
   }
 }
 
