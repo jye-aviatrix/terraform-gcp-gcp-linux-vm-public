@@ -31,8 +31,22 @@ resource "google_compute_instance" "this" {
   }
 }
 
+resource "random_id" "fw_rule_suffix" {
+  keepers = {
+    # Generate a new id each time we vpc self-link changes
+    vpc_self_link = data.google_compute_subnetwork.this.network
+  }
+
+  byte_length = 8
+}
+
+locals {
+  avx_allow_ssh_fw_rule_name = "${var.vm_name}-allow-ssh-${random_id.fw_rule_suffix.hex}"
+  avx_allow_internal_traffic_fw_rule_name = "${var.vm_name}-allow-internal-traffic-${random_id.fw_rule_suffix.hex}"
+}
+
 resource "google_compute_firewall" "allow_ssh" {
-  name    = "${var.vm_name}-allow-ssh"
+  name    = local.avx_allow_ssh_fw_rule_name
   network = data.google_compute_subnetwork.this.network
 
   allow {
@@ -46,7 +60,7 @@ resource "google_compute_firewall" "allow_ssh" {
 
 
 resource "google_compute_firewall" "allow_internal_traffic" {
-  name    = "${var.vm_name}-allow-internal-traffic"
+  name    = local.avx_allow_internal_traffic_fw_rule_name
   network = data.google_compute_subnetwork.this.network
 
   allow {
